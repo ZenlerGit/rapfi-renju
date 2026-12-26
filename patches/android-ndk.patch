@@ -1,0 +1,33 @@
+diff --git a/Rapfi/CMakeLists.txt b/Rapfi/CMakeLists.txt
+index 2eac180..680366d 100644
+--- a/Rapfi/CMakeLists.txt
++++ b/Rapfi/CMakeLists.txt
+@@ -547,7 +547,9 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "C
+             target_link_libraries(rapfi PRIVATE -static)
+         endif()
+     elseif(NOT EMSCRIPTEN)
+-        if(NO_MULTI_THREADING AND NO_COMMAND_MODULES)
++        if(ANDROID)
++            target_link_libraries(rapfi PRIVATE atomic)
++        elseif(NO_MULTI_THREADING AND NO_COMMAND_MODULES)
+             target_link_libraries(rapfi PRIVATE -static)
+         elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
+             target_link_libraries(rapfi PRIVATE pthread)
+diff --git a/Rapfi/database/dbtypes.h b/Rapfi/database/dbtypes.h
+index 147a27b..12a1369 100644
+--- a/Rapfi/database/dbtypes.h
++++ b/Rapfi/database/dbtypes.h
+@@ -1,3 +1,4 @@
++#include <vector>
+ /*
+  *  Rapfi, a Gomoku/Renju playing engine supporting piskvork protocol.
+  *  Copyright (C) 2022  Rapfi developers
+diff --git a/Rapfi/search/searchoutput.h b/Rapfi/search/searchoutput.h
+index 2f9917f..298493d 100644
+--- a/Rapfi/search/searchoutput.h
++++ b/Rapfi/search/searchoutput.h
+@@ -1,3 +1,4 @@
++#include <vector>
+ /*
+  *  Rapfi, a Gomoku/Renju playing engine supporting piskvork protocol.
+  *  Copyright (C) 2022  Rapfi developers

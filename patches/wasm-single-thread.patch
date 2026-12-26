@@ -1,0 +1,76 @@
+diff --git a/Rapfi/CMakeLists.txt b/Rapfi/CMakeLists.txt
+index 2eac180..e0a589f 100644
+--- a/Rapfi/CMakeLists.txt
++++ b/Rapfi/CMakeLists.txt
+@@ -315,25 +315,16 @@ if(EMSCRIPTEN)
+         "-fexceptions "
+         "-flto "
+         "--pre-js ${CMAKE_SOURCE_DIR}/emscripten/preamble.js "
+-        "--closure=1 "
+-        "-s MODULARIZE=1 "
++                "-s MODULARIZE=1 "
+         "-s EXPORT_NAME=Rapfi "
+         "-s EXPORTED_FUNCTIONS=\"['_main','_gomocupLoopOnce','_emscripten_force_exit']\" "
+-        "-s EXPORTED_RUNTIME_METHODS=\"['cwrap']\" "
++        "-s EXPORTED_RUNTIME_METHODS=\"['cwrap','FS']\" "
+         "-s EXIT_RUNTIME=1 "
+         "-s ALLOW_MEMORY_GROWTH=1 "
+         "-s IMPORTED_MEMORY=1 "
+         "-s STACK_SIZE=2MB "
+     )
+ 
+-    # get the list of files to preload
+-    file(READ ${NETWORKS_DIR}/wasm_preloads.txt PRELOADS)
+-    string(REGEX REPLACE "\n" ";" PRELOADS "${PRELOADS}")
+-    foreach(PRELOAD ${PRELOADS})
+-        message(STATUS "Preloading: ${NETWORKS_DIR}/${PRELOAD}")
+-		string(CONCAT EMCC_FLAGS ${EMCC_FLAGS} "--preload-file \"${NETWORKS_DIR}/${PRELOAD}\" ")
+-    endforeach()
+-
+     set(WASM_OUTPUT_NAME "rapfi")
+     if(NO_MULTI_THREADING)
+         string(CONCAT WASM_OUTPUT_NAME ${WASM_OUTPUT_NAME} "-single")
+@@ -343,7 +334,7 @@ if(EMSCRIPTEN)
+         string(CONCAT EMCC_FLAGS ${EMCC_FLAGS}
+             "-s USE_PTHREADS=1 "
+             "-s PROXY_TO_PTHREAD=1 "
+-            "-s TEXTDECODER=0 "
++            "-s TEXTDECODER=1 "
+         )
+     endif()
+ 
+diff --git a/Rapfi/database/dbtypes.h b/Rapfi/database/dbtypes.h
+index 147a27b..12a1369 100644
+--- a/Rapfi/database/dbtypes.h
++++ b/Rapfi/database/dbtypes.h
+@@ -1,3 +1,4 @@
++#include <vector>
+ /*
+  *  Rapfi, a Gomoku/Renju playing engine supporting piskvork protocol.
+  *  Copyright (C) 2022  Rapfi developers
+diff --git a/Rapfi/search/searchoutput.h b/Rapfi/search/searchoutput.h
+index 2f9917f..298493d 100644
+--- a/Rapfi/search/searchoutput.h
++++ b/Rapfi/search/searchoutput.h
+@@ -1,3 +1,4 @@
++#include <vector>
+ /*
+  *  Rapfi, a Gomoku/Renju playing engine supporting piskvork protocol.
+  *  Copyright (C) 2022  Rapfi developers
+diff --git a/Rapfi/search/searchthread.cpp b/Rapfi/search/searchthread.cpp
+index 51f31e4..608dd45 100644
+--- a/Rapfi/search/searchthread.cpp
++++ b/Rapfi/search/searchthread.cpp
+@@ -240,10 +240,12 @@ void MainSearchThread::runCustomTaskAndWait(std::function<void(SearchThread &)>
+ 
+ void ThreadPool::waitForIdle()
+ {
++#ifdef MULTI_THREADING
+     // Iterate all other threads and wait for them to finish
+     for (auto &th : *this)
+         if (th->thread.get_id() != std::this_thread::get_id())
+             th->waitForIdle();
++#endif
+ }
+ 
+ void ThreadPool::setNumThreads(size_t numThreads)
